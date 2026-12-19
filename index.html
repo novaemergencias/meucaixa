@@ -95,21 +95,38 @@
   .e{color:var(--in)} .o{color:var(--out)}
   .vazio{text-align:center;color:var(--mut);font-size:14px;padding:24px 0}
 
-  .toast{position:fixed;left:50%;top:calc(16px + var(--safe-t));transform:translate(-50%,-150%);background:var(--txt);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;transition:transform .3s;z-index:20;white-space:nowrap}
-  .toast.on{transform:translate(-50%,0)}
+  .codigo{text-align:center;font-size:26px!important;font-weight:700;letter-spacing:.3em;text-transform:uppercase}
+  .toast{position:fixed;left:50%;top:calc(16px + var(--safe-t));transform:translate(-50%,-250%);opacity:0;background:var(--txt);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;transition:transform .3s,opacity .3s;z-index:20;white-space:nowrap}
+  .toast.on{transform:translate(-50%,0);opacity:1}
+  /* Tela de login */
+  .login{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+  .login.on{display:flex}
+  .logo{width:84px;height:84px;border-radius:26px;background:linear-gradient(145deg,var(--pri),var(--pri2));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -10px rgba(79,70,229,.55);margin-bottom:22px}
+  .login h2{font-size:24px;font-weight:700;letter-spacing:-.02em}
+  .login p{font-size:15px;color:var(--mut);margin-top:8px;max-width:300px;line-height:1.45}
+  .gbtn{margin-top:28px;display:flex;align-items:center;gap:12px;padding:14px 22px;border-radius:14px;background:#fff;border:1px solid var(--ln);font-size:16px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .gbtn:disabled{opacity:.6}
+  .msg{margin-top:18px;font-size:14px;color:var(--out);max-width:320px;line-height:1.45}
+  .msg b{color:var(--txt);word-break:break-all}
+  .conta{background:var(--bg);border-radius:14px;padding:14px;margin-bottom:12px}
+  .conta small{display:block;font-size:12px;color:var(--mut)}
+  .conta b{font-size:15px;word-break:break-all}
+  .b3{display:block;width:100%;text-align:center;padding:14px;border-radius:14px;font-size:15px;font-weight:600;background:var(--bg);color:var(--pri);text-decoration:none;margin-bottom:10px}
+  .sair{display:block;margin:6px auto 0;color:var(--out);font-weight:600;padding:10px}
 </style>
+<script src="https://accounts.google.com/gsi/client" async defer onload="gisPronto()"></script>
 </head>
 <body>
 
 <div class="app" id="app">
   <header>
     <div class="saldo">
-      <small>SALDO</small>
+      <small id="ola">SALDO</small>
       <b id="saldo">R$ —</b>
       <div class="mes"><span class="e" id="ent">↑ —</span><span class="o" id="sai">↓ —</span></div>
     </div>
-    <button class="ico" onclick="abrir('cfg')" aria-label="Configurações">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <button class="ico" onclick="abrir('cfg')" aria-label="Conta">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
     </button>
   </header>
 
@@ -134,6 +151,20 @@
       Histórico
     </button>
   </footer>
+</div>
+
+<!-- Login -->
+<div class="login" id="login">
+  <div class="logo">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
+  </div>
+  <h2>Livro Caixa</h2>
+  <p>Seus lançamentos ficam numa planilha no <b>seu</b> Google Drive. Só você tem acesso.</p>
+  <button class="gbtn" id="gbtn" onclick="entrar()">
+    <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+    <span id="gtxt">Entrar com Google</span>
+  </button>
+  <div class="msg" id="lmsg"></div>
 </div>
 
 <div class="ov" id="ov" onclick="fechar()"></div>
@@ -163,74 +194,253 @@
   <div id="lista"><div class="vazio">Carregando…</div></div>
 </section>
 
-<!-- Configuração -->
+<!-- Conta -->
 <section class="sheet" id="cfg">
   <div class="grab"></div>
-  <h3>Conectar à planilha</h3>
-  <div class="campo"><label>URL do Apps Script (/exec)</label><input id="cUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
-  <div class="campo"><label>Código de acesso</label><input id="cTok" placeholder="Ex.: A1B2C3D4" autocomplete="off" style="text-transform:uppercase"></div>
-  <div class="acoes" style="grid-template-columns:1fr">
-    <button class="b1" onclick="salvarCfg()">Salvar e conectar</button>
-  </div>
+  <h3>Sua conta</h3>
+  <div class="conta"><small>Conectado como</small><b id="cEmail">—</b></div>
+  <a class="b3" id="cPlan" href="#" target="_blank" rel="noopener">Abrir minha planilha</a>
+  <button class="sair" onclick="sair()">Sair</button>
 </section>
 
 <div class="toast" id="toast"></div>
 
 <script>
-  /* ========== Estado / util ========== */
+  /* =====================================================================
+     CONFIGURAÇÃO — preencha as duas linhas abaixo
+     ===================================================================== */
+  const CLIENT_ID   = '301890109147-mjkkbfkfv7q366caii0hcof83ph4pnai.apps.googleusercontent.com';
+  const LICENCA_URL = 'COLE_AQUI_A_URL_EXEC_DAS_LICENCAS';
+  /* ===================================================================== */
+
+  const SCOPES = 'https://www.googleapis.com/auth/drive.file email';
+  const ABA = 'Caixa';
+  const CAB = ['ID', 'Data', 'Tipo', 'Valor', 'Descrição', 'Origem/Destino', 'Registrado em'];
+
   const $ = id => document.getElementById(id);
   const brl = v => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
   let tipo = 'Saída', rec = null, ouvindo = false, textoFinal = '';
-  const cfg = { url: localStorage.getItem('lc_url') || '', token: localStorage.getItem('lc_tok') || '' };
+  let tokenClient = null, linhas = [];
+  const sess = {
+    token: localStorage.getItem('lc_token') || '',
+    exp: +localStorage.getItem('lc_exp') || 0,
+    email: localStorage.getItem('lc_email') || '',
+    nome: localStorage.getItem('lc_nome') || '',
+    ss: ''
+  };
 
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function diaOffset(n) { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); }
-
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.add('on');
-    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2300);
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2500);
   }
   function vibrar(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
 
-  /* ========== Sheets ========== */
+  /* ========== Datas no formato da planilha (número de série) ========== */
+  const serialDeISO = s => { const p = s.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000 + 25569; };
+  const serialAgora = () => { const d = new Date(); return (d.getTime() - d.getTimezoneOffset() * 60000) / 86400000 + 25569; };
+  const dataDeSerial = n => new Date(Math.round((n - 25569) * 86400000));
+
+  /* ========== Login Google ========== */
+  function gisPronto() {
+    if (!/apps\.googleusercontent\.com$/.test(CLIENT_ID) || CLIENT_ID.startsWith('COLE_')) {
+      return mostrarLogin('O administrador ainda não configurou o CLIENT_ID no app.');
+    }
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPES,
+      callback: aoReceberToken,
+      error_callback: () => { $('gbtn').disabled = false; $('gtxt').textContent = 'Entrar com Google'; }
+    });
+    if (sess.token && sess.exp > Date.now() + 60000) iniciar();
+    else mostrarLogin('');
+  }
+
+  function mostrarLogin(msg) {
+    $('login').classList.add('on');
+    $('lmsg').innerHTML = msg || '';
+    $('gbtn').disabled = false;
+    $('gtxt').textContent = sess.email ? 'Continuar com Google' : 'Entrar com Google';
+  }
+
+  function entrar() {
+    if (!tokenClient) return;
+    $('gbtn').disabled = true; $('gtxt').textContent = 'Aguarde…';
+    tokenClient.requestAccessToken({ prompt: sess.email ? '' : 'consent', login_hint: sess.email || undefined });
+  }
+
+  function aoReceberToken(r) {
+    if (r.error) { mostrarLogin('Não foi possível entrar. Tente novamente.'); return; }
+    if (!google.accounts.oauth2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.file')) {
+      return mostrarLogin('Para usar o app, marque a permissão de acesso aos arquivos criados por ele no seu Drive.');
+    }
+    sess.token = r.access_token;
+    sess.exp = Date.now() + (r.expires_in || 3600) * 1000;
+    localStorage.setItem('lc_token', sess.token);
+    localStorage.setItem('lc_exp', sess.exp);
+    iniciar();
+  }
+
+  function limparToken() {
+    sess.token = ''; sess.exp = 0;
+    localStorage.removeItem('lc_token'); localStorage.removeItem('lc_exp');
+  }
+
+  function sair() {
+    if (!confirm('Sair desta conta neste aparelho?')) return;
+    if (sess.token && window.google) google.accounts.oauth2.revoke(sess.token, () => {});
+    limparToken();
+    ['lc_email', 'lc_nome'].forEach(k => localStorage.removeItem(k));
+    sess.email = ''; sess.nome = '';
+    fechar(true);
+    mostrarLogin('');
+  }
+
+  /* ========== Licença (planilha do administrador) ========== */
+  async function verificarLicenca() {
+    const r = await fetch(LICENCA_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ access_token: sess.token })
+    });
+    return r.json();
+  }
+
+  /* ========== Google Sheets / Drive (direto do celular) ========== */
+  async function g(url, opt) {
+    opt = opt || {};
+    const r = await fetch(url, Object.assign({}, opt, {
+      headers: { Authorization: 'Bearer ' + sess.token, 'Content-Type': 'application/json' }
+    }));
+    if (r.status === 401) { limparToken(); mostrarLogin('Sua sessão expirou. Entre novamente.'); throw new Error('Sessão expirada'); }
+    const j = r.status === 204 ? {} : await r.json();
+    if (!r.ok) throw new Error((j.error && j.error.message) || 'Erro no Google');
+    return j;
+  }
+
+  async function obterPlanilha() {
+    const chave = 'lc_ss_' + sess.email;
+    let id = localStorage.getItem(chave);
+    if (id) {
+      try { await g('https://sheets.googleapis.com/v4/spreadsheets/' + id + '?fields=spreadsheetId'); return id; }
+      catch (e) { if (!sess.token) throw e; id = ''; }
+    }
+    const q = encodeURIComponent("appProperties has { key='app' and value='livrocaixa' } and trashed=false");
+    const busca = await g('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id)&pageSize=1');
+    if (busca.files && busca.files.length) id = busca.files[0].id;
+    else id = await criarPlanilha();
+    localStorage.setItem(chave, id);
+    return id;
+  }
+
+  async function criarPlanilha() {
+    const ss = await g('https://sheets.googleapis.com/v4/spreadsheets', {
+      method: 'POST',
+      body: JSON.stringify({
+        properties: { title: 'Livro Caixa', locale: 'pt_BR', timeZone: 'America/Sao_Paulo' },
+        sheets: [{
+          properties: { sheetId: 0, title: ABA, gridProperties: { frozenRowCount: 1 } },
+          data: [{ startRow: 0, startColumn: 0, rowData: [{ values: CAB.map(c => ({
+            userEnteredValue: { stringValue: c },
+            userEnteredFormat: { textFormat: { bold: true }, backgroundColor: { red: .945, green: .953, blue: .957 } }
+          })) }] }]
+        }]
+      })
+    });
+    const fmt = (col, tipoF, padrao) => ({
+      repeatCell: {
+        range: { sheetId: 0, startRowIndex: 1, startColumnIndex: col, endColumnIndex: col + 1 },
+        cell: { userEnteredFormat: { numberFormat: { type: tipoF, pattern: padrao } } },
+        fields: 'userEnteredFormat.numberFormat'
+      }
+    });
+    const larg = (col, px) => ({
+      updateDimensionProperties: {
+        range: { sheetId: 0, dimension: 'COLUMNS', startIndex: col, endIndex: col + 1 },
+        properties: { pixelSize: px }, fields: 'pixelSize'
+      }
+    });
+    await g('https://sheets.googleapis.com/v4/spreadsheets/' + ss.spreadsheetId + ':batchUpdate', {
+      method: 'POST',
+      body: JSON.stringify({ requests: [
+        fmt(1, 'DATE', 'dd/mm/yyyy'), fmt(3, 'CURRENCY', '"R$" #,##0.00'), fmt(6, 'DATE_TIME', 'dd/mm/yyyy hh:mm'),
+        larg(4, 220), larg(5, 180)
+      ] })
+    });
+    await g('https://www.googleapis.com/drive/v3/files/' + ss.spreadsheetId, {
+      method: 'PATCH', body: JSON.stringify({ appProperties: { app: 'livrocaixa' } })
+    });
+    return ss.spreadsheetId;
+  }
+
+  async function lerDados() {
+    const r = await g('https://sheets.googleapis.com/v4/spreadsheets/' + sess.ss +
+      '/values/' + encodeURIComponent(ABA + '!A2:F') + '?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER');
+    linhas = (r.values || []).filter(l => l[0]);
+    return calcular();
+  }
+
+  function calcular() {
+    const hoje = new Date(), mes = hoje.getMonth(), ano = hoje.getFullYear();
+    let saldo = 0, ent = 0, sai = 0;
+    linhas.forEach(l => {
+      const val = Number(l[3]) || 0, e = l[2] === 'Entrada';
+      saldo += e ? val : -val;
+      if (typeof l[1] === 'number') {
+        const d = dataDeSerial(l[1]);
+        if (d.getUTCMonth() === mes && d.getUTCFullYear() === ano) { if (e) ent += val; else sai += val; }
+      }
+    });
+    const lista = linhas.slice(-50).reverse().map(l => {
+      let data = '';
+      if (typeof l[1] === 'number') { const d = dataDeSerial(l[1]); data = String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); }
+      return { id: String(l[0]), data, tipo: l[2], valor: Number(l[3]) || 0, desc: l[4] || '', origem: l[5] || '' };
+    });
+    return { saldo, ent, sai, lista };
+  }
+
+  /* ========== Início ========== */
+  async function iniciar() {
+    $('gtxt').textContent = 'Verificando acesso…';
+    try {
+      const lic = await verificarLicenca();
+      if (!lic.ok) {
+        if (lic.email) {
+          sess.email = lic.email; localStorage.setItem('lc_email', lic.email);
+        }
+        if (lic.sessao) { limparToken(); return mostrarLogin('Sessão inválida. Entre novamente.'); }
+        return mostrarLogin((lic.erro || 'Acesso não liberado.') +
+          (lic.email ? '<br><br>Envie este e-mail ao administrador:<br><b>' + esc(lic.email) + '</b>' : ''));
+      }
+      sess.email = lic.email; sess.nome = lic.nome || '';
+      localStorage.setItem('lc_email', sess.email);
+      localStorage.setItem('lc_nome', sess.nome);
+
+      $('gtxt').textContent = 'Abrindo seu caixa…';
+      sess.ss = await obterPlanilha();
+      $('login').classList.remove('on');
+      render(await lerDados());
+    } catch (e) {
+      if (sess.token) mostrarLogin('Erro: ' + esc(e.message));
+    }
+  }
+
+  /* ========== Sheets do app ========== */
   function abrir(id) {
     fechar(true);
     $('ov').classList.add('on'); $(id).classList.add('on');
-    if (id === 'cfg') { $('cUrl').value = cfg.url; $('cTok').value = cfg.token; }
+    if (id === 'cfg') {
+      $('cEmail').textContent = sess.email || '—';
+      $('cPlan').href = sess.ss ? 'https://docs.google.com/spreadsheets/d/' + sess.ss : '#';
+    }
   }
   function fechar(silencioso) {
     ['rev', 'hist', 'cfg'].forEach(id => $(id).classList.remove('on'));
     $('ov').classList.remove('on');
     if (!silencioso) { $('transc').textContent = ''; $('status').textContent = 'Toque para falar'; }
-  }
-
-  /* ========== API ========== */
-  async function api(body) {
-    if (!cfg.url || !cfg.token) { abrir('cfg'); throw new Error('Conecte a planilha'); }
-    const r = await fetch(cfg.url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(Object.assign({}, body, { token: cfg.token }))
-    });
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.erro || 'Erro');
-    return j.dados;
-  }
-
-  async function carregar() {
-    try { render(await api({ action: 'dados' })); }
-    catch (e) { if (cfg.url) toast(e.message); }
-  }
-
-  function salvarCfg() {
-    cfg.url = $('cUrl').value.trim();
-    cfg.token = $('cTok').value.trim().toUpperCase();
-    localStorage.setItem('lc_url', cfg.url);
-    localStorage.setItem('lc_tok', cfg.token);
-    fechar();
-    toast('Conectando…');
-    api({ action: 'dados' }).then(d => { render(d); toast('✓ Conectado'); }).catch(e => toast(e.message));
   }
 
   /* ========== Interpretação da frase ========== */
@@ -242,7 +452,6 @@
   function interpretar(t) {
     t = String(t || '').trim();
     if (!t) return;
-
     setTipo(RX_ENTRADA.test(t) ? 'Entrada' : 'Saída');
 
     let data = diaOffset(0);
@@ -263,7 +472,6 @@
       antes = t.slice(0, m.index);
       depois = t.slice(m.index + m[0].length);
     }
-
     let desc = limpa(antes);
     let origem = limpa(depois).replace(RX_PREP, '');
     if (!desc && origem) { desc = origem; origem = ''; }
@@ -291,7 +499,6 @@
     abrir('rev');
     if (!texto) setTimeout(() => $('frase').focus(), 300);
   }
-
   function refazer() { fechar(); setTimeout(mic, 250); }
 
   /* ========== Microfone ========== */
@@ -300,13 +507,11 @@
   function mic() {
     if (!SR) { toast('Voz indisponível aqui — use o 🎤 do teclado'); return abrirRevisao(''); }
     if (ouvindo && rec) return rec.stop();
-
     textoFinal = '';
     rec = new SR();
     rec.lang = 'pt-BR';
     rec.interimResults = true;
     rec.continuous = false;
-
     rec.onstart = () => {
       ouvindo = true; vibrar(30);
       $('app').classList.add('ouvindo');
@@ -332,7 +537,6 @@
       if (t) { vibrar(20); abrirRevisao(t); }
       else $('status').textContent = 'Toque para falar';
     };
-
     try { rec.start(); } catch (e) { toast('Não foi possível usar o microfone'); }
   }
 
@@ -344,19 +548,22 @@
   }
 
   async function salvar() {
-    const l = {
-      tipo,
-      valor: num($('valor').value),
-      data: $('data').value,
-      desc: $('desc').value.trim(),
-      origem: $('origem').value.trim()
-    };
+    const l = { tipo, valor: num($('valor').value), data: $('data').value || diaOffset(0),
+                desc: $('desc').value.trim(), origem: $('origem').value.trim() };
     if (!(l.valor > 0)) return toast('Informe o valor');
     if (!l.desc) return toast('Informe a descrição');
 
     $('bOk').disabled = true; $('bOk').textContent = 'Salvando…';
     try {
-      render(await api({ action: 'salvar', lanc: l }));
+      await g('https://sheets.googleapis.com/v4/spreadsheets/' + sess.ss + '/values/' +
+        encodeURIComponent(ABA + '!A:G') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
+        method: 'POST',
+        body: JSON.stringify({ values: [[
+          'L' + Date.now().toString(36), serialDeISO(l.data), l.tipo === 'Entrada' ? 'Entrada' : 'Saída',
+          l.valor, l.desc, l.origem, serialAgora()
+        ]] })
+      });
+      render(await lerDados());
       fechar(); vibrar([20, 60, 20]);
       toast((l.tipo === 'Entrada' ? '↑ ' : '↓ ') + brl(l.valor) + ' lançado');
     } catch (e) { toast(e.message); }
@@ -365,17 +572,28 @@
 
   async function excluir(id) {
     if (!confirm('Excluir este lançamento?')) return;
-    try { render(await api({ action: 'excluir', id })); toast('Excluído'); }
-    catch (e) { toast(e.message); }
+    try {
+      await lerDados();
+      const i = linhas.findIndex(l => String(l[0]) === String(id));
+      if (i < 0) return toast('Lançamento não encontrado');
+      await g('https://sheets.googleapis.com/v4/spreadsheets/' + sess.ss + ':batchUpdate', {
+        method: 'POST',
+        body: JSON.stringify({ requests: [{ deleteDimension: {
+          range: { sheetId: 0, dimension: 'ROWS', startIndex: i + 1, endIndex: i + 2 }
+        } }] })
+      });
+      render(await lerDados());
+      toast('Excluído');
+    } catch (e) { toast(e.message); }
   }
 
   /* ========== Render ========== */
   function render(d) {
+    $('ola').textContent = sess.nome ? 'OLÁ, ' + sess.nome.split(' ')[0].toUpperCase() + ' · SALDO' : 'SALDO';
     $('saldo').textContent = brl(d.saldo);
     $('saldo').className = d.saldo < 0 ? 'neg' : '';
     $('ent').textContent = '↑ ' + brl(d.ent);
     $('sai').textContent = '↓ ' + brl(d.sai);
-
     $('lista').innerHTML = !d.lista.length
       ? '<div class="vazio">Nenhum lançamento ainda</div>'
       : d.lista.map(i => {
@@ -395,7 +613,6 @@
   $('frase').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); interpretar($('frase').value); $('valor').blur(); } });
   $('valor').addEventListener('blur', () => { const v = num($('valor').value); $('valor').value = v ? brl(v) : ''; });
 
-  // Exemplos rotativos
   const exemplos = ['"Compra de peças, 200 reais, loja A"', '"Recebi 500 reais do evento Y"', '"Ontem gasolina 150 reais"', '"Venda 2 mil do evento X"'];
   let ix = 0;
   setInterval(() => {
@@ -404,9 +621,8 @@
     setTimeout(() => { ix = (ix + 1) % exemplos.length; ex.textContent = exemplos[ix]; ex.style.opacity = 1; }, 400);
   }, 3500);
 
-  // Início
-  if (!cfg.url || !cfg.token) setTimeout(() => abrir('cfg'), 400);
-  else carregar();
+  // Se o script do Google demorar, mostra a tela de login
+  $('login').classList.add('on');
 </script>
 </body>
 </html>
