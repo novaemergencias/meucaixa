@@ -51,7 +51,7 @@
   .transc{font-size:18px;font-weight:500;margin-top:10px;min-height:26px;padding:0 8px;color:var(--txt)}
   .link{margin-top:14px;font-size:14px;color:var(--pri);font-weight:600;padding:8px 14px}
 
-  footer{display:flex;justify-content:center}
+  footer{display:flex;justify-content:center;gap:10px}
   .hist-btn{display:flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:var(--card);border:1px solid var(--ln);font-size:14px;font-weight:600}
 
   /* Bottom sheets */
@@ -111,6 +111,27 @@
   .ouvir span#ouvirTxt{flex:1}
   .ouvir button{width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,var(--pri),var(--pri2));color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .b1.ok{font-size:18px;letter-spacing:.05em}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 14px}
+  .chips button{padding:8px 14px;border-radius:999px;border:1px solid var(--ln);background:#fff;font-size:13px;font-weight:600;color:var(--mut)}
+  .chips button.sel{background:var(--pri);border-color:var(--pri);color:#fff}
+  .chips .add{border-style:dashed;color:var(--pri)}
+  .ccard{display:block;width:100%;text-align:left;border-radius:18px;padding:16px;margin-bottom:10px;color:#fff;background:linear-gradient(135deg,#1f2937,#4b5563)}
+  .ccard .n{font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .ccard .n small{font-size:11px;font-weight:500;opacity:.75}
+  .ccard .vl{font-size:24px;font-weight:700;margin:10px 0 2px;letter-spacing:-.02em}
+  .ccard .sb{font-size:12px;opacity:.8}
+  .ccard .fx{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18);font-size:12px;display:flex;justify-content:space-between}
+  .nav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
+  .nav button{width:40px;height:40px;border-radius:12px;background:var(--bg);font-size:20px;font-weight:700;color:var(--txt)}
+  .nav b{font-size:16px}
+  .fat{background:var(--bg);border-radius:16px;padding:16px;text-align:center;margin-bottom:8px}
+  .fat .vl{font-size:30px;font-weight:700;letter-spacing:-.02em;color:var(--out)}
+  .fat small{display:block;font-size:12px;color:var(--mut);margin-top:4px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:6px}
+  .tag.ab{background:#e0e7ff;color:var(--pri)} .tag.fe{background:#fef3c7;color:#b45309} .tag.pg{background:#d1fae5;color:var(--in)}
+  .voltar{font-size:14px;font-weight:600;color:var(--pri);padding:4px 0;margin-bottom:6px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .exc{display:block;margin:14px auto 0;color:var(--out);font-size:14px;font-weight:600;padding:8px}
   /* Tela de login */
   .login{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
   .login.on{display:flex}
@@ -164,6 +185,10 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
       Histórico
     </button>
+    <button class="hist-btn" onclick="abrirCartoes()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Cartões
+    </button>
   </footer>
 </div>
 
@@ -198,6 +223,7 @@
     <button data-p="Cartão" onclick="setPag('Cartão')">Cartão</button>
     <button data-p="Dinheiro" onclick="setPag('Dinheiro')">Dinheiro</button>
   </div>
+  <div class="chips" id="cartBox" style="display:none"></div>
   <div class="campo"><label>Descrição</label><input id="desc" placeholder="Compra de peças"></div>
   <div class="campo"><label>Origem / Destino</label><input id="origem" placeholder="Loja A"></div>
   <div class="campo"><label>Data</label><input id="data" type="date"></div>
@@ -216,6 +242,12 @@
   <div class="grab"></div>
   <h3>Últimos lançamentos</h3>
   <div id="lista"><div class="vazio">Carregando…</div></div>
+</section>
+
+<!-- Cartões -->
+<section class="sheet" id="cart">
+  <div class="grab"></div>
+  <div id="cartView"></div>
 </section>
 
 <!-- Conta -->
@@ -245,6 +277,7 @@
   const brl = v => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+  let cartoes = [], cartao = '', cartSel = null, cartK = 0;
   let tipo = 'Saída', pag = '', recC = null, ouvindoC = false, proxEscuta = false, rec = null, ouvindo = false, textoFinal = '';
   let tokenClient = null, linhas = [];
   const sess = {
@@ -406,10 +439,33 @@
     return ss.spreadsheetId;
   }
 
+  const SSURL = () => 'https://sheets.googleapis.com/v4/spreadsheets/' + sess.ss;
+
+  async function prepararPlanilha() {
+    const m = await g(SSURL() + '?fields=sheets.properties(sheetId,title)');
+    let c = (m.sheets || []).map(x => x.properties).find(x => x.title === 'Cartoes');
+    if (!c) {
+      const r = await g(SSURL() + ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [
+        { addSheet: { properties: { title: 'Cartoes', gridProperties: { frozenRowCount: 1 } } } }
+      ] }) });
+      c = r.replies[0].addSheet.properties;
+      await g(SSURL() + '/values/' + encodeURIComponent('Cartoes!A1:D1') + '?valueInputOption=RAW', {
+        method: 'PUT', body: JSON.stringify({ values: [['ID', 'Cartão', 'Fechamento (dia)', 'Vencimento (dia)']] })
+      });
+    }
+    sess.cartSheet = c.sheetId;
+    await g(SSURL() + '/values/' + encodeURIComponent(ABA + '!H1:I1') + '?valueInputOption=RAW', {
+      method: 'PUT', body: JSON.stringify({ values: [['Pagamento', 'Cartão']] })
+    });
+  }
+
   async function lerDados() {
-    const r = await g('https://sheets.googleapis.com/v4/spreadsheets/' + sess.ss +
-      '/values/' + encodeURIComponent(ABA + '!A2:H') + '?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER');
-    linhas = (r.values || []).filter(l => l[0]);
+    const r = await g(SSURL() + '/values:batchGet?ranges=' + encodeURIComponent(ABA + '!A2:I') +
+      '&ranges=' + encodeURIComponent('Cartoes!A2:D') + '&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER');
+    linhas = ((r.valueRanges[0] || {}).values || []).filter(l => l[0]);
+    cartoes = ((r.valueRanges[1] || {}).values || [])
+      .map((l, i) => ({ id: String(l[0] || ''), nome: String(l[1] || '').trim(), fech: +l[2] || 1, venc: +l[3] || 10, linha: i }))
+      .filter(c => c.nome);
     return calcular();
   }
 
@@ -427,7 +483,7 @@
     const lista = linhas.slice(-50).reverse().map(l => {
       let data = '';
       if (typeof l[1] === 'number') { const d = dataDeSerial(l[1]); data = String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); }
-      return { id: String(l[0]), data, tipo: l[2], valor: Number(l[3]) || 0, desc: l[4] || '', origem: l[5] || '', pag: l[7] || '' };
+      return { id: String(l[0]), data, tipo: l[2], valor: Number(l[3]) || 0, desc: l[4] || '', origem: l[5] || '', pag: l[7] || '', cartao: l[8] || '' };
     });
     return { saldo, ent, sai, lista };
   }
@@ -451,8 +507,7 @@
 
       $('gtxt').textContent = 'Abrindo seu caixa…';
       sess.ss = await obterPlanilha();
-      g('https://sheets.googleapis.com/v4/spreadsheets/' + sess.ss + '/values/' + encodeURIComponent(ABA + '!H1') +
-        '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: [['Pagamento']] }) }).catch(() => {});
+      await prepararPlanilha();
       $('login').classList.remove('on');
       render(await lerDados());
     } catch (e) {
@@ -471,7 +526,7 @@
   }
   function fechar(silencioso) {
     pararConfirmacao();
-    ['rev', 'hist', 'cfg'].forEach(id => $(id).classList.remove('on'));
+    ['rev', 'hist', 'cfg', 'cart'].forEach(id => $(id).classList.remove('on'));
     $('ov').classList.remove('on');
     if (!silencioso) { $('transc').textContent = ''; $('status').textContent = 'Toque para falar'; }
   }
@@ -489,7 +544,31 @@
   function setPag(p) {
     pag = p;
     document.querySelectorAll('#pag button').forEach(b => b.classList.toggle('sel', b.dataset.p === p));
+    if (p !== 'Cartão') cartao = '';
+    else if (!cartao && cartoes.length === 1) cartao = cartoes[0].nome;
+    renderChips();
     dicaVoz();
+  }
+  function setCartao(n) { cartao = n; if (pag !== 'Cartão') setPag('Cartão'); else { renderChips(); dicaVoz(); } }
+  function renderChips() {
+    const box = $('cartBox');
+    if (pag !== 'Cartão') { box.style.display = 'none'; return; }
+    box.style.display = '';
+    box.innerHTML = (cartoes.length
+      ? cartoes.map(c => '<button class="' + (c.nome === cartao ? 'sel' : '') + '" onclick="setCartao(\'' + esc(c.nome).replace(/'/g, "\\'") + '\')">' + esc(c.nome) + '</button>').join('')
+      : '') + '<button class="add" onclick="abrirCartoes(true)">+ Cartão</button>';
+  }
+
+  /* ----- Cartão pelo nome falado ("no Nubank") ----- */
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const escRx = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function cartaoDoTexto(t) {
+    const n = norm(t);
+    return cartoes.find(c => new RegExp('\\b' + escRx(norm(c.nome)) + '\\b').test(n));
+  }
+  function tirarCartao(t, c) {
+    const rx = new RegExp('\\b(?:(?:no|na|pelo|pela|com|do|da|via)\\s+)?(?:cart[aã]o\\s+(?:do\\s+|da\\s+)?)?' + escRx(c.nome) + '\\b', 'ig');
+    return t.replace(rx, ' ');
   }
   const RX_PREP = /^(na|no|nas|nos|da|do|das|dos|de|para|pra|pro|em|com|à|ao)\s+/i;
   const limpa = s => s.replace(/\s+/g, ' ').replace(/^[\s,.;:\-–]+|[\s,.;:\-–]+$/g, '').trim();
@@ -499,8 +578,10 @@
     t = String(t || '').trim();
     if (!t) return;
 
+    const cc = cartaoDoTexto(t);
+    if (cc) { t = tirarCartao(t, cc); cartao = cc.nome; setPag('Cartão'); }
     const p = pagDoTexto(t);
-    if (p) setPag(p);
+    if (p && !(cc && p === 'Cartão')) setPag(p);
     t = t.replace(RX_PAG_FRASE, ' ');
 
     setTipo(RX_ENTRADA.test(t) ? 'Entrada' : 'Saída');
@@ -547,6 +628,7 @@
     ['valor', 'desc', 'origem'].forEach(id => $(id).value = '');
     $('data').value = diaOffset(0);
     setTipo('Saída');
+    cartao = '';
     setPag('');
     if (texto) interpretar(texto);
     abrir('rev');
@@ -596,7 +678,9 @@
   /* ========== Confirmação por voz ("OK") ========== */
   function dicaVoz() {
     const t = $('ouvirTxt'); if (!t) return;
-    if (ouvindoC) t.textContent = pag ? 'Ouvindo… diga "OK" para lançar' : 'Ouvindo… Pix, cartão ou dinheiro? Depois "OK"';
+    if (ouvindoC) t.textContent = !pag ? 'Ouvindo… Pix, cartão ou dinheiro? Depois "OK"'
+      : (pag === 'Cartão' && cartoes.length > 1 && !cartao) ? 'Ouvindo… qual cartão? ' + cartoes.map(c => c.nome).join(', ')
+      : 'Ouvindo… diga "OK" para lançar';
     else t.textContent = 'Toque no microfone e diga "OK"';
   }
 
@@ -622,8 +706,10 @@
   }
 
   function comandoVoz(t) {
+    const cc = cartaoDoTexto(t);
+    if (cc) setCartao(cc.nome);
     const p = pagDoTexto(t);
-    if (p) setPag(p);
+    if (p && !cc) setPag(p);
     if (/\b(ok|okay|oquei|ok[eê]|confirm\w*|lan[cç]a\w*|pode|sim|isso|certo)\b/.test(t)) { proxEscuta = false; return salvar(); }
     if (/\b(refaz\w*|de novo|errado|errei)\b/.test(t)) { proxEscuta = false; return refazer(); }
     if (/\b(cancel\w*|esquece|fecha\w*)\b/.test(t)) { proxEscuta = false; return fechar(); }
@@ -641,20 +727,21 @@
 
   async function salvar() {
     const l = { tipo, valor: num($('valor').value), data: $('data').value || diaOffset(0),
-                desc: $('desc').value.trim(), origem: $('origem').value.trim(), pag };
+                desc: $('desc').value.trim(), origem: $('origem').value.trim(), pag, cartao: pag === 'Cartão' ? cartao : '' };
     if (!(l.valor > 0)) return toast('Informe o valor');
     if (!l.desc) return toast('Informe a descrição');
+    if (l.pag === 'Cartão' && cartoes.length && !l.cartao) return toast('Escolha qual cartão');
     if ($('bOk').disabled) return;
     pararConfirmacao();
 
     $('bOk').disabled = true; $('bOk').textContent = 'Salvando…';
     try {
       await g('https://sheets.googleapis.com/v4/spreadsheets/' + sess.ss + '/values/' +
-        encodeURIComponent(ABA + '!A:H') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
+        encodeURIComponent(ABA + '!A:I') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
         method: 'POST',
         body: JSON.stringify({ values: [[
           'L' + Date.now().toString(36), serialDeISO(l.data), l.tipo === 'Entrada' ? 'Entrada' : 'Saída',
-          l.valor, l.desc, l.origem, serialAgora(), l.pag
+          l.valor, l.desc, l.origem, serialAgora(), l.pag, l.cartao
         ]] })
       });
       render(await lerDados());
@@ -681,6 +768,133 @@
     } catch (e) { toast(e.message); }
   }
 
+  /* ========== Cartões e faturas ========== */
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const ultimoDia = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const diaEf = (y, m, d) => Math.min(d, ultimoDia(y, m));
+  const ddmm = d => String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0');
+  function hojeUTC() { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); }
+
+  // Fatura identificada pelo mês do fechamento (ano*12+mês). Compra no dia do fechamento ou depois vai para a próxima.
+  function chaveFatura(d, c) {
+    let y = d.getUTCFullYear(), m = d.getUTCMonth();
+    if (d.getUTCDate() >= diaEf(y, m, c.fech)) { m++; if (m > 11) { m = 0; y++; } }
+    return y * 12 + m;
+  }
+  function infoFatura(k, c) {
+    const y = Math.floor(k / 12), m = k % 12;
+    const fech = new Date(Date.UTC(y, m, diaEf(y, m, c.fech)));
+    let vy = y, vm = m;
+    if (c.venc <= c.fech) { vm++; if (vm > 11) { vm = 0; vy++; } }
+    const venc = new Date(Date.UTC(vy, vm, diaEf(vy, vm, c.venc)));
+    return { y, m, fech, venc, nome: MESES[m] + '/' + y };
+  }
+  function comprasDoCartao(c) {
+    return linhas.filter(l => l[2] !== 'Entrada' && l[7] === 'Cartão' && norm(l[8]) === norm(c.nome) && typeof l[1] === 'number')
+      .map(l => ({ id: String(l[0]), d: dataDeSerial(l[1]), valor: Number(l[3]) || 0, desc: l[4] || '', origem: l[5] || '' }));
+  }
+  function totalFatura(c, k) {
+    return comprasDoCartao(c).filter(x => chaveFatura(x.d, c) === k).reduce((a, x) => a + x.valor, 0);
+  }
+
+  let voltarRev = false;
+  function abrirCartoes(novo) {
+    cartSel = null;
+    voltarRev = $('rev').classList.contains('on');
+    if (novo === true) telaNovoCartao(); else telaCartoes();
+    abrir('cart');
+  }
+
+  function telaCartoes() {
+    const hoje = hojeUTC();
+    let h = '<h3>Cartões</h3>';
+    if (!cartoes.length) h += '<div class="vazio">Nenhum cartão cadastrado</div>';
+    cartoes.forEach((c, i) => {
+      const ka = chaveFatura(hoje, c), fa = infoFatura(ka, c), fp = infoFatura(ka - 1, c);
+      const aberta = totalFatura(c, ka), fechada = totalFatura(c, ka - 1);
+      h += '<button class="ccard" onclick="verCartao(' + i + ')">' +
+        '<div class="n">' + esc(c.nome) + '<small>fecha dia ' + c.fech + ' · vence dia ' + c.venc + '</small></div>' +
+        '<div class="vl">' + brl(aberta) + '</div>' +
+        '<div class="sb">Fatura aberta · fecha ' + ddmm(fa.fech) + '</div>' +
+        (fechada > 0 && fp.venc >= hoje ? '<div class="fx"><span>Fechada (a pagar)</span><b>' + brl(fechada) + ' · vence ' + ddmm(fp.venc) + '</b></div>' : '') +
+        '</button>';
+    });
+    h += '<div class="acoes" style="grid-template-columns:1fr"><button class="b1" onclick="telaNovoCartao()">+ Novo cartão</button></div>';
+    $('cartView').innerHTML = h;
+  }
+
+  function verCartao(i) {
+    cartSel = i;
+    cartK = chaveFatura(hojeUTC(), cartoes[i]);
+    telaFatura();
+  }
+
+  function navFatura(n) { cartK += n; telaFatura(); }
+
+  function telaFatura() {
+    const c = cartoes[cartSel], f = infoFatura(cartK, c), hoje = hojeUTC();
+    const kHoje = chaveFatura(hoje, c);
+    const itens = comprasDoCartao(c).filter(x => chaveFatura(x.d, c) === cartK).sort((a, b) => b.d - a.d);
+    const total = itens.reduce((a, x) => a + x.valor, 0);
+    const tag = cartK >= kHoje ? '<span class="tag ab">' + (cartK > kHoje ? 'Futura' : 'Aberta') + '</span>'
+              : f.venc >= hoje ? '<span class="tag fe">Fechada · a pagar</span>' : '<span class="tag pg">Vencida</span>';
+    let h = '<button class="voltar" onclick="telaCartoes()">‹ Cartões</button>' +
+      '<h3>' + esc(c.nome) + '</h3>' +
+      '<div class="nav"><button onclick="navFatura(-1)">‹</button><b>Fatura ' + f.nome + '</b><button onclick="navFatura(1)">›</button></div>' +
+      '<div class="fat">' + tag + '<div class="vl">' + brl(total) + '</div>' +
+      '<small>Fecha ' + ddmm(f.fech) + ' · Vence ' + ddmm(f.venc) + ' · ' + itens.length + ' compra' + (itens.length === 1 ? '' : 's') + '</small></div>';
+    h += !itens.length ? '<div class="vazio">Nenhuma compra nesta fatura</div>' : itens.map(x =>
+      '<div class="item"><div class="dot o">↓</div><div class="t"><div class="d">' + esc(x.desc) + '</div>' +
+      '<div class="s">' + ddmm(x.d) + (x.origem ? ' · ' + esc(x.origem) : '') + '</div></div>' +
+      '<div class="v o">' + brl(x.valor) + '</div></div>').join('');
+    h += '<button class="exc" onclick="excluirCartao(' + cartSel + ')">Excluir cartão</button>';
+    $('cartView').innerHTML = h;
+  }
+
+  function telaNovoCartao() {
+    $('cartView').innerHTML =
+      (cartoes.length ? '<button class="voltar" onclick="telaCartoes()">‹ Cartões</button>' : '') +
+      '<h3>Novo cartão</h3>' +
+      '<div class="campo"><label>Nome do cartão</label><input id="ncNome" placeholder="Ex.: Nubank, Inter, Santander"></div>' +
+      '<div class="row2">' +
+      '<div class="campo"><label>Fecha no dia</label><input id="ncFech" type="number" inputmode="numeric" min="1" max="31" placeholder="10"></div>' +
+      '<div class="campo"><label>Vence no dia</label><input id="ncVenc" type="number" inputmode="numeric" min="1" max="31" placeholder="17"></div>' +
+      '</div>' +
+      '<div class="acoes" style="grid-template-columns:1fr"><button class="b1" id="ncOk" onclick="salvarCartao()">Salvar cartão</button></div>';
+    setTimeout(() => { const e = $('ncNome'); if (e) e.focus(); }, 300);
+  }
+
+  async function salvarCartao() {
+    const nome = $('ncNome').value.trim(), fech = parseInt($('ncFech').value, 10), venc = parseInt($('ncVenc').value, 10);
+    if (!nome) return toast('Informe o nome do cartão');
+    if (!(fech >= 1 && fech <= 31)) return toast('Dia de fechamento inválido');
+    if (!(venc >= 1 && venc <= 31)) return toast('Dia de vencimento inválido');
+    if (cartoes.some(c => norm(c.nome) === norm(nome))) return toast('Já existe um cartão com esse nome');
+    $('ncOk').disabled = true; $('ncOk').textContent = 'Salvando…';
+    try {
+      await g(SSURL() + '/values/' + encodeURIComponent('Cartoes!A:D') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
+        method: 'POST', body: JSON.stringify({ values: [['C' + Date.now().toString(36), nome, fech, venc]] })
+      });
+      render(await lerDados());
+      toast('Cartão ' + nome + ' cadastrado');
+      if (voltarRev) { voltarRev = false; abrir('rev'); setCartao(nome); return; }
+      telaCartoes();
+    } catch (e) { toast(e.message); if ($('ncOk')) { $('ncOk').disabled = false; $('ncOk').textContent = 'Salvar cartão'; } }
+  }
+
+  async function excluirCartao(i) {
+    const c = cartoes[i];
+    if (!confirm('Excluir o cartão ' + c.nome + '? Os lançamentos continuam no caixa.')) return;
+    try {
+      await g(SSURL() + ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ deleteDimension: {
+        range: { sheetId: sess.cartSheet, dimension: 'ROWS', startIndex: c.linha + 1, endIndex: c.linha + 2 }
+      } }] }) });
+      render(await lerDados());
+      toast('Cartão excluído');
+      telaCartoes();
+    } catch (e) { toast(e.message); }
+  }
+
   /* ========== Render ========== */
   function render(d) {
     $('oi').textContent = sess.nome ? 'Oi, ' + cap(sess.nome.split(' ')[0].toLowerCase()) + '!' : 'Oi!';
@@ -695,7 +909,7 @@
           return '<div class="item">' +
             '<div class="dot ' + (e ? 'e' : 'o') + '">' + (e ? '↑' : '↓') + '</div>' +
             '<div class="t"><div class="d">' + esc(i.desc) + '</div>' +
-            '<div class="s">' + esc(i.data) + (i.origem ? ' · ' + esc(i.origem) : '') + (i.pag ? ' · ' + esc(i.pag) : '') + '</div></div>' +
+            '<div class="s">' + esc(i.data) + (i.origem ? ' · ' + esc(i.origem) : '') + (i.pag ? ' · ' + esc(i.pag) + (i.cartao ? ' ' + esc(i.cartao) : '') : '') + '</div></div>' +
             '<div class="v ' + (e ? 'e' : 'o') + '">' + (e ? '+' : '−') + ' ' + brl(i.valor) + '</div>' +
             '<button class="del" onclick="excluir(\'' + esc(i.id) + '\')" aria-label="Excluir">×</button></div>';
         }).join('');
