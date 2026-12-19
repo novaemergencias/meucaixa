@@ -306,7 +306,13 @@
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ access_token: sess.token })
     });
-    return r.json();
+    const txt = await r.text();
+    try { return JSON.parse(txt); }
+    catch (_) {
+      const doc = new DOMParser().parseFromString(txt, 'text/html');
+      const msg = (doc.body ? doc.body.innerText : txt).replace(/\s+/g, ' ').trim().slice(0, 220);
+      throw new Error('Apps Script (HTTP ' + r.status + '): ' + msg);
+    }
   }
 
   /* ========== Google Sheets / Drive (direto do celular) ========== */
