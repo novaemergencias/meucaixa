@@ -98,6 +98,19 @@
   .codigo{text-align:center;font-size:26px!important;font-weight:700;letter-spacing:.3em;text-transform:uppercase}
   .toast{position:fixed;left:50%;top:calc(16px + var(--safe-t));transform:translate(-50%,-250%);opacity:0;background:var(--txt);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;transition:transform .3s,opacity .3s;z-index:20;white-space:nowrap}
   .toast.on{transform:translate(-50%,0);opacity:1}
+  .oi{font-size:22px;font-weight:600;color:var(--mut);margin-bottom:8px}
+  .lbl{font-size:12px;color:var(--mut);margin:2px 0 6px}
+  .pag{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .pag button{padding:11px 6px;border-radius:12px;border:1px solid var(--ln);background:#fff;font-size:14px;font-weight:600;color:var(--mut)}
+  .pag button.sel{background:#eef2ff;border-color:var(--pri);color:var(--pri)}
+  .ouvir{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:14px;color:var(--mut)}
+  .ouvir .pt{width:10px;height:10px;border-radius:50%;background:#c7cbd3;flex-shrink:0}
+  .ouvir.on{color:var(--txt);font-weight:600}
+  .ouvir.on .pt{background:var(--out);animation:pisca 1s infinite}
+  @keyframes pisca{50%{opacity:.25}}
+  .ouvir span#ouvirTxt{flex:1}
+  .ouvir button{width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,var(--pri),var(--pri2));color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .b1.ok{font-size:18px;letter-spacing:.05em}
   /* Tela de login */
   .login{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
   .login.on{display:flex}
@@ -131,7 +144,8 @@
   </header>
 
   <main>
-    <h1>Me diga o que<br><span>gastou ou recebeu</span></h1>
+    <p class="oi" id="oi">Oi!</p>
+    <h1>Me diga o que<br><span>gastou ou recebeu?</span></h1>
     <p class="ex" id="ex">"Compra de peças, 200 reais, loja A"</p>
 
     <div class="mic-wrap">
@@ -178,12 +192,22 @@
     <button id="bEnt" onclick="setTipo('Entrada')">↑ Recebi</button>
     <button id="bSai" class="sel o" onclick="setTipo('Saída')">↓ Gastei</button>
   </div>
+  <div class="lbl" id="pagLbl">Paguei com</div>
+  <div class="pag" id="pag">
+    <button data-p="Pix" onclick="setPag('Pix')">Pix</button>
+    <button data-p="Cartão" onclick="setPag('Cartão')">Cartão</button>
+    <button data-p="Dinheiro" onclick="setPag('Dinheiro')">Dinheiro</button>
+  </div>
   <div class="campo"><label>Descrição</label><input id="desc" placeholder="Compra de peças"></div>
   <div class="campo"><label>Origem / Destino</label><input id="origem" placeholder="Loja A"></div>
   <div class="campo"><label>Data</label><input id="data" type="date"></div>
+  <div class="ouvir" id="ouvir">
+    <span class="pt"></span><span id="ouvirTxt">Toque no microfone e diga "OK"</span>
+    <button onclick="ouvirConfirmacao()" aria-label="Falar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg></button>
+  </div>
   <div class="acoes">
     <button class="b2" onclick="refazer()">Refazer</button>
-    <button class="b1" id="bOk" onclick="salvar()">Confirmar</button>
+    <button class="b1 ok" id="bOk" onclick="salvar()">OK</button>
   </div>
 </section>
 
@@ -215,13 +239,13 @@
 
   const SCOPES = 'https://www.googleapis.com/auth/drive.file email';
   const ABA = 'Caixa';
-  const CAB = ['ID', 'Data', 'Tipo', 'Valor', 'Descrição', 'Origem/Destino', 'Registrado em'];
+  const CAB = ['ID', 'Data', 'Tipo', 'Valor', 'Descrição', 'Origem/Destino', 'Registrado em', 'Pagamento'];
 
   const $ = id => document.getElementById(id);
   const brl = v => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  let tipo = 'Saída', rec = null, ouvindo = false, textoFinal = '';
+  let tipo = 'Saída', pag = '', recC = null, ouvindoC = false, proxEscuta = false, rec = null, ouvindo = false, textoFinal = '';
   let tokenClient = null, linhas = [];
   const sess = {
     token: localStorage.getItem('lc_token') || '',
@@ -384,7 +408,7 @@
 
   async function lerDados() {
     const r = await g('https://sheets.googleapis.com/v4/spreadsheets/' + sess.ss +
-      '/values/' + encodeURIComponent(ABA + '!A2:F') + '?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER');
+      '/values/' + encodeURIComponent(ABA + '!A2:H') + '?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER');
     linhas = (r.values || []).filter(l => l[0]);
     return calcular();
   }
@@ -403,7 +427,7 @@
     const lista = linhas.slice(-50).reverse().map(l => {
       let data = '';
       if (typeof l[1] === 'number') { const d = dataDeSerial(l[1]); data = String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); }
-      return { id: String(l[0]), data, tipo: l[2], valor: Number(l[3]) || 0, desc: l[4] || '', origem: l[5] || '' };
+      return { id: String(l[0]), data, tipo: l[2], valor: Number(l[3]) || 0, desc: l[4] || '', origem: l[5] || '', pag: l[7] || '' };
     });
     return { saldo, ent, sai, lista };
   }
@@ -427,6 +451,8 @@
 
       $('gtxt').textContent = 'Abrindo seu caixa…';
       sess.ss = await obterPlanilha();
+      g('https://sheets.googleapis.com/v4/spreadsheets/' + sess.ss + '/values/' + encodeURIComponent(ABA + '!H1') +
+        '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: [['Pagamento']] }) }).catch(() => {});
       $('login').classList.remove('on');
       render(await lerDados());
     } catch (e) {
@@ -444,6 +470,7 @@
     }
   }
   function fechar(silencioso) {
+    pararConfirmacao();
     ['rev', 'hist', 'cfg'].forEach(id => $(id).classList.remove('on'));
     $('ov').classList.remove('on');
     if (!silencioso) { $('transc').textContent = ''; $('status').textContent = 'Toque para falar'; }
@@ -451,6 +478,19 @@
 
   /* ========== Interpretação da frase ========== */
   const RX_ENTRADA = /\b(receb\w*|entrad\w*|vend\w*|ganh\w*|dep[oó]sit\w*|faturamento|cr[eé]dito|pix recebido|aporte)\b/i;
+  const RX_PAG_FRASE = /\b(?:(?:no|na|via|pelo|pela|com|em|de|por)\s+)?(?:pix|cart[aã]o(?:\s+de\s+(?:cr[eé]dito|d[eé]bito))?|cr[eé]dito|d[eé]bito|dinheiro|esp[eé]cie)\b/ig;
+  function pagDoTexto(t) {
+    t = String(t).toLowerCase();
+    if (/\bpix\b/.test(t)) return 'Pix';
+    if (/cart[aã]o|cr[eé]dito|d[eé]bito/.test(t)) return 'Cartão';
+    if (/dinheiro|esp[eé]cie/.test(t)) return 'Dinheiro';
+    return '';
+  }
+  function setPag(p) {
+    pag = p;
+    document.querySelectorAll('#pag button').forEach(b => b.classList.toggle('sel', b.dataset.p === p));
+    dicaVoz();
+  }
   const RX_PREP = /^(na|no|nas|nos|da|do|das|dos|de|para|pra|pro|em|com|à|ao)\s+/i;
   const limpa = s => s.replace(/\s+/g, ' ').replace(/^[\s,.;:\-–]+|[\s,.;:\-–]+$/g, '').trim();
   const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
@@ -458,6 +498,11 @@
   function interpretar(t) {
     t = String(t || '').trim();
     if (!t) return;
+
+    const p = pagDoTexto(t);
+    if (p) setPag(p);
+    t = t.replace(RX_PAG_FRASE, ' ');
+
     setTipo(RX_ENTRADA.test(t) ? 'Entrada' : 'Saída');
 
     let data = diaOffset(0);
@@ -494,6 +539,7 @@
     $('bEnt').className = e ? 'sel e' : '';
     $('bSai').className = e ? '' : 'sel o';
     $('vbox').className = 'valor-big ' + (e ? 'e' : 'o');
+    $('pagLbl').textContent = e ? 'Recebi via' : 'Paguei com';
   }
 
   function abrirRevisao(texto) {
@@ -501,6 +547,7 @@
     ['valor', 'desc', 'origem'].forEach(id => $(id).value = '');
     $('data').value = diaOffset(0);
     setTipo('Saída');
+    setPag('');
     if (texto) interpretar(texto);
     abrir('rev');
     if (!texto) setTimeout(() => $('frase').focus(), 300);
@@ -540,10 +587,49 @@
       ouvindo = false;
       $('app').classList.remove('ouvindo');
       const t = (textoFinal || $('transc').textContent).trim();
-      if (t) { vibrar(20); abrirRevisao(t); }
+      if (t) { vibrar(20); abrirRevisao(t); setTimeout(ouvirConfirmacao, 450); }
       else $('status').textContent = 'Toque para falar';
     };
     try { rec.start(); } catch (e) { toast('Não foi possível usar o microfone'); }
+  }
+
+  /* ========== Confirmação por voz ("OK") ========== */
+  function dicaVoz() {
+    const t = $('ouvirTxt'); if (!t) return;
+    if (ouvindoC) t.textContent = pag ? 'Ouvindo… diga "OK" para lançar' : 'Ouvindo… Pix, cartão ou dinheiro? Depois "OK"';
+    else t.textContent = 'Toque no microfone e diga "OK"';
+  }
+
+  function ouvirConfirmacao() {
+    if (!SR || !$('rev').classList.contains('on') || ouvindoC || $('bOk').disabled) return;
+    recC = new SR();
+    recC.lang = 'pt-BR';
+    recC.interimResults = false;
+    recC.continuous = false;
+    recC.onstart = () => { ouvindoC = true; $('ouvir').classList.add('on'); dicaVoz(); };
+    recC.onresult = e => comandoVoz(e.results[0][0].transcript.toLowerCase());
+    recC.onerror = () => {};
+    recC.onend = () => {
+      ouvindoC = false; $('ouvir').classList.remove('on'); dicaVoz();
+      if (proxEscuta) { proxEscuta = false; setTimeout(ouvirConfirmacao, 150); }
+    };
+    try { recC.start(); } catch (e) {}
+  }
+
+  function pararConfirmacao() {
+    proxEscuta = false;
+    if (recC && ouvindoC) { try { recC.abort(); } catch (e) {} }
+  }
+
+  function comandoVoz(t) {
+    const p = pagDoTexto(t);
+    if (p) setPag(p);
+    if (/\b(ok|okay|oquei|ok[eê]|confirm\w*|lan[cç]a\w*|pode|sim|isso|certo)\b/.test(t)) { proxEscuta = false; return salvar(); }
+    if (/\b(refaz\w*|de novo|errado|errei)\b/.test(t)) { proxEscuta = false; return refazer(); }
+    if (/\b(cancel\w*|esquece|fecha\w*)\b/.test(t)) { proxEscuta = false; return fechar(); }
+    if (/\b(recebi|entrada)\b/.test(t)) setTipo('Entrada');
+    else if (/\b(gastei|sa[ií]da|paguei)\b/.test(t)) setTipo('Saída');
+    proxEscuta = true; // continua ouvindo até ouvir "OK"
   }
 
   /* ========== Salvar / excluir ========== */
@@ -555,25 +641,27 @@
 
   async function salvar() {
     const l = { tipo, valor: num($('valor').value), data: $('data').value || diaOffset(0),
-                desc: $('desc').value.trim(), origem: $('origem').value.trim() };
+                desc: $('desc').value.trim(), origem: $('origem').value.trim(), pag };
     if (!(l.valor > 0)) return toast('Informe o valor');
     if (!l.desc) return toast('Informe a descrição');
+    if ($('bOk').disabled) return;
+    pararConfirmacao();
 
     $('bOk').disabled = true; $('bOk').textContent = 'Salvando…';
     try {
       await g('https://sheets.googleapis.com/v4/spreadsheets/' + sess.ss + '/values/' +
-        encodeURIComponent(ABA + '!A:G') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
+        encodeURIComponent(ABA + '!A:H') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
         method: 'POST',
         body: JSON.stringify({ values: [[
           'L' + Date.now().toString(36), serialDeISO(l.data), l.tipo === 'Entrada' ? 'Entrada' : 'Saída',
-          l.valor, l.desc, l.origem, serialAgora()
+          l.valor, l.desc, l.origem, serialAgora(), l.pag
         ]] })
       });
       render(await lerDados());
       fechar(); vibrar([20, 60, 20]);
       toast((l.tipo === 'Entrada' ? '↑ ' : '↓ ') + brl(l.valor) + ' lançado');
     } catch (e) { toast(e.message); }
-    $('bOk').disabled = false; $('bOk').textContent = 'Confirmar';
+    $('bOk').disabled = false; $('bOk').textContent = 'OK';
   }
 
   async function excluir(id) {
@@ -595,7 +683,7 @@
 
   /* ========== Render ========== */
   function render(d) {
-    $('ola').textContent = sess.nome ? 'OLÁ, ' + sess.nome.split(' ')[0].toUpperCase() + ' · SALDO' : 'SALDO';
+    $('oi').textContent = sess.nome ? 'Oi, ' + cap(sess.nome.split(' ')[0].toLowerCase()) + '!' : 'Oi!';
     $('saldo').textContent = brl(d.saldo);
     $('saldo').className = d.saldo < 0 ? 'neg' : '';
     $('ent').textContent = '↑ ' + brl(d.ent);
@@ -607,7 +695,7 @@
           return '<div class="item">' +
             '<div class="dot ' + (e ? 'e' : 'o') + '">' + (e ? '↑' : '↓') + '</div>' +
             '<div class="t"><div class="d">' + esc(i.desc) + '</div>' +
-            '<div class="s">' + esc(i.data) + (i.origem ? ' · ' + esc(i.origem) : '') + '</div></div>' +
+            '<div class="s">' + esc(i.data) + (i.origem ? ' · ' + esc(i.origem) : '') + (i.pag ? ' · ' + esc(i.pag) : '') + '</div></div>' +
             '<div class="v ' + (e ? 'e' : 'o') + '">' + (e ? '+' : '−') + ' ' + brl(i.valor) + '</div>' +
             '<button class="del" onclick="excluir(\'' + esc(i.id) + '\')" aria-label="Excluir">×</button></div>';
         }).join('');
@@ -615,6 +703,7 @@
 
   /* ========== Eventos ========== */
   let deb;
+  $('rev').addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') pararConfirmacao(); });
   $('frase').addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => interpretar($('frase').value), 250); });
   $('frase').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); interpretar($('frase').value); $('valor').blur(); } });
   $('valor').addEventListener('blur', () => { const v = num($('valor').value); $('valor').value = v ? brl(v) : ''; });
