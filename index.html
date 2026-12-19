@@ -7,8 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Caixa">
-<title>Livro Caixa</title>
+<meta name="apple-mobile-web-app-title" content="Meu Caixa">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Meu Caixa</title>
 <style>
   :root{
     --bg:#f7f8fc;--card:#fff;--txt:#111827;--mut:#6b7280;--ln:#eceef3;
@@ -929,6 +932,8 @@
     const ex = $('ex'); ex.style.opacity = 0;
     setTimeout(() => { ix = (ix + 1) % exemplos.length; ex.textContent = exemplos[ix]; ex.style.opacity = 1; }, 400);
   }, 3500);
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // Se o script do Google demorar, mostra a tela de login
   $('login').classList.add('on');
